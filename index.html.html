@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>كل عام وانتي لي يارب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: linear-gradient(180deg, #071913 0%, #0b261c 45%, #071c14 100%);
+            color: #eef7f2;
+            font-family: 'Tajawal', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-amiri { font-family: 'Amiri', serif; }
+
+        /* Glass Cards - Soft Emerald */
+        .glass-forest {
+            background: rgba(14, 42, 31, 0.58);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(110, 231, 183, 0.22);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42), inset 0 0 24px rgba(110, 231, 183, 0.04);
+        }
+
+        .glow-mint {
+            text-shadow: 0 0 18px rgba(110, 231, 183, 0.55), 0 0 6px rgba(110, 231, 183, 0.35);
+        }
+
+        /* iPhone-style Circular Glass Keypad Buttons (Numbers Only) */
+        .ios-key {
+            width: 74px;
+            height: 74px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            color: #f4fbf7;
+            user-select: none;
+            cursor: pointer;
+        }
+        .ios-key:active {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(0.95);
+        }
+        .ios-key .num {
+            font-size: 28px;
+            line-height: 1;
+            font-weight: 400;
+        }
+
+        /* Visible Passcode Box */
+        .passcode-display-box {
+            min-height: 48px;
+            letter-spacing: 0.24em;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.45s ease; }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow { animation: spin-slow 18s linear infinite; }
+
+        /* Target Glowing Star */
+        @keyframes target-pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 8px #ffffff) drop-shadow(0 0 18px #6ee7b7); }
+            50% { transform: translate(-50%, -50%) scale(1.38); filter: drop-shadow(0 0 14px #ffffff) drop-shadow(0 0 28px #34d399); }
+        }
+        .star-target {
+            animation: target-pulse 1.4s ease-in-out infinite;
+            color: #ffffff !important;
+            z-index: 20;
+        }
+
+        /* Floating Word Animation inside Letter */
+        @keyframes float-fade {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+            20% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+            80% { opacity: 1; transform: translate(-50%, -44px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -68px) scale(0.92); }
+        }
+        .floating-word {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            font-weight: 700;
+            color: #6ee7b7;
+            text-shadow: 0 0 14px rgba(110, 231, 183, 0.85), 0 0 4px #062118;
+            animation: float-fade 2.2s ease-out forwards;
+            z-index: 30;
+        }
+
+        /* Forest Silhouette Bottom */
+        .forest-silhouette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 110px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.35;
+        }
+
+        #forest-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-300/30 selection:text-emerald-200">
+
+    <!-- Background Fireflies & Leaves -->
+    <canvas id="forest-canvas"></canvas>
+
+    <!-- Bottom Pine Trees Silhouette -->
+    <svg class="forest-silhouette" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="#03120c">
+        <path d="M0,120 L0,85 L25,40 L50,85 L70,55 L95,95 L130,30 L165,90 L195,50 L225,92 L260,35 L295,88 L330,60 L360,95 L395,25 L430,85 L460,55 L495,90 L535,38 L570,88 L600,52 L635,92 L675,28 L715,86 L745,58 L780,92 L820,32 L860,88 L890,50 L925,94 L965,36 L1005,86 L1040,56 L1075,90 L1115,30 L1155,84 L1185,55 L1200,78 L1200,120 Z"/>
+    </svg>
+
+    <!-- ===================================== -->
+    <!-- 1. LOCK SCREEN                        -->
+    <!-- ===================================== -->
+    <div id="lock-screen" class="relative z-20 flex flex-col items-center justify-center min-h-screen px-6 py-10 transition-all duration-700">
+        <div id="lock-card" class="w-full max-w-xs flex flex-col items-center text-center">
+            <h1 class="text-xl font-medium text-white mb-5 tracking-wide">أدخل رمز الدخول</h1>
+
+            <!-- Visible Passcode Display -->
+            <div id="passcode-display" class="passcode-display-box w-full max-w-[260px] rounded-2xl bg-[#05140e]/55 border border-emerald-300/30 flex items-center justify-center text-2xl font-mono text-emerald-200 glow-mint mb-2 px-4" dir="ltr">
+                <span class="text-emerald-100/40 text-sm tracking-normal font-tajawal">أدخلي التاريخ</span>
+            </div>
+
+            <p id="error-msg" class="text-rose-300 text-sm mt-1 mb-6 h-5 opacity-0 transition-opacity duration-300">افاا يعسولتيي ليه هيكاا؟</p>
+
+            <!-- Numeric Keypad (Numbers Only + Single Clear Button) -->
+            <div class="grid grid-cols-3 gap-x-5 gap-y-4 place-items-center" dir="ltr">
+                <button type="button" onclick="enterDigit('1')" class="ios-key"><span class="num">1</span></button>
+                <button type="button" onclick="enterDigit('2')" class="ios-key"><span class="num">2</span></button>
+                <button type="button" onclick="enterDigit('3')" class="ios-key"><span class="num">3</span></button>
+                <button type="button" onclick="enterDigit('4')" class="ios-key"><span class="num">4</span></button>
+                <button type="button" onclick="enterDigit('5')" class="ios-key"><span class="num">5</span></button>
+                <button type="button" onclick="enterDigit('6')" class="ios-key"><span class="num">6</span></button>
+                <button type="button" onclick="enterDigit('7')" class="ios-key"><span class="num">7</span></button>
+                <button type="button" onclick="enterDigit('8')" class="ios-key"><span class="num">8</span></button>
+                <button type="button" onclick="enterDigit('9')" class="ios-key"><span class="num">9</span></button>
+                <div></div>
+                <button type="button" onclick="enterDigit('0')" class="ios-key"><span class="num">0</span></button>
+                <button type="button" onclick="clearCode()" class="ios-key !bg-emerald-400/15 !border-emerald-300/30">
+                    <span class="text-sm font-medium text-emerald-200">مسح</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 2. MAIN CONTENT (VERTICAL SCROLL)     -->
+    <!-- ===================================== -->
+    <main id="main-app" class="relative z-10 hidden w-full max-w-xl mx-auto px-4 pt-12 pb-28 space-y-16">
+
+        <!-- Title & Orbital Circular Counter ("بدايتنا") -->
+        <section class="text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-400/10 border border-emerald-300/25 text-emerald-200 text-xs">
+                <span>🌿</span>
+                <span>منذ 11 فبراير 2024</span>
+                <span>🌿</span>
+            </div>
+            <h1 class="font-amiri text-4xl font-bold text-emerald-200 glow-mint">بدايتنا</h1>
+
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto rounded-full glass-forest border-2 border-emerald-300/35 shadow-[0_0_45px_rgba(110,231,183,0.18)] flex flex-col items-center justify-center p-6">
+                <div class="absolute inset-2 rounded-full border border-dashed border-emerald-300/30 animate-spin-slow pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col items-center justify-center space-y-3">
+                    <div class="flex items-baseline justify-center gap-4">
+                        <div class="text-center">
+                            <span id="cnt-years" class="block text-3xl sm:text-4xl font-bold text-emerald-300 font-mono glow-mint">0</span>
+                            <span class="text-xs text-emerald-100/75">سنة</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="cnt-months" class="block text-3xl sm:text-4xl font-bold text-emerald-300 font-mono glow-mint">0</span>
+                            <span class="text-xs text-emerald-100/75">شهر</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="cnt-days" class="block text-3xl sm:text-4xl font-bold text-emerald-300 font-mono glow-mint">0</span>
+                            <span class="text-xs text-emerald-100/75">يوم</span>
+                        </div>
+                    </div>
+                    <div class="w-32 h-px bg-gradient-to-r from-transparent via-emerald-300/45 to-transparent"></div>
+                    <div class="flex items-baseline justify-center gap-3 font-mono text-xl sm:text-2xl text-teal-100" dir="ltr">
+                        <span><span id="cnt-hours">00</span><span class="text-[10px] text-emerald-100/60 ml-0.5 font-tajawal">س</span></span>
+                        <span class="text-emerald-300/60">:</span>
+                        <span><span id="cnt-minutes">00</span><span class="text-[10px] text-emerald-100/60 ml-0.5 font-tajawal">د</span></span>
+                        <span class="text-emerald-300/60">:</span>
+                        <span><span id="cnt-seconds" class="text-white">00</span><span class="text-[10px] text-emerald-100/60 ml-0.5 font-tajawal">ث</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Letter Section ("رسالتي لك") with Interactive Hearts -->
+        <section class="glass-forest rounded-3xl p-6 sm:p-9 relative">
+            <div class="text-center mb-6">
+                <h2 class="font-amiri text-3xl text-emerald-200 glow-mint">رسالتي لك</h2>
+                <div class="w-24 h-px bg-gradient-to-r from-transparent via-emerald-300/50 to-transparent mx-auto mt-3"></div>
+            </div>
+
+            <div class="font-amiri text-lg sm:text-xl leading-[2.2] text-emerald-50/95 space-y-5 text-justify">
+                <p class="text-emerald-300 font-bold text-2xl">إِلَى حَبِيبَتِي روري،</p>
+
+                <p>فِي اللَّحَظَاتِ الأَخِيرَةِ مِنْ هَذَا العَامِ، حِينَ يَسْتَعِدُّ الزَّمَنُ لِطَيِّ صَفْحَةٍ أُخْرَى مِنْ أَعْمَارِنَا، أَجِدُنِي غَارِقًا فِي تَأَمُّلِ نِعْمَةِ وُجُودِكِ فِي حَيَاتِي، مُتَسَائِلًا كَيْفَ اسْتَطَاعَ إِنْسَانٌ وَاحِدٌ أَنْ يَجْعَلَ لِهَذَا العَالَمِ، بِكُلِّ اتِّسَاعِهِ، مَعْنًى مُخْتَلِفًا فِي قَلْبِي.</p>
+
+                <div class="relative flex justify-center py-1">
+                    <button type="button" onclick="popWord(this, 'احبككككككك')" class="text-2xl text-emerald-300 hover:scale-125 active:scale-95 transition-transform focus:outline-none" aria-label="قلب">💚</button>
+                </div>
+
+                <p>مُنْذُ أَنْ أَحْبَبْتُكِ، لَمْ أَعُدْ أَنْظُرُ إِلَى العُمْرِ عَلَى أَنَّهُ مَجْمُوعَةٌ مِنَ السِّنِينَ، بَلْ أَصْبَحْتُ أَرَاهُ مَجْمُوعَةً مِنَ اللَّحَظَاتِ الَّتِي أَتَمَنَّى أَنْ أَقْضِيَهَا مَعَكِ. لَمْ تَعُدِ البِدَايَاتُ تَعْنِينِي مَا لَمْ تَكُونِي فِيهَا، وَلَمْ تَعُدِ النِّهَايَاتُ تُخِيفُنِي مَا دُمْتِ إِلَى جِوَارِي.</p>
+
+                <div class="relative flex justify-center py-1">
+                    <button type="button" onclick="popWord(this, 'اعشقكككككك')" class="text-2xl text-emerald-300 hover:scale-125 active:scale-95 transition-transform focus:outline-none" aria-label="قلب">💚</button>
+                </div>
+
+                <p>أُحِبُّكِ بِطَرِيقَةٍ تَعْجَزُ عَنْهَا اللُّغَةُ، وَكَأَنَّ فِي صَدْرِي حَدِيثًا خُلِقَ قَبْلَ الكَلِمَاتِ، وَشُعُورًا أَعْمَقَ مِنْ أَنْ تَحْتَوِيَهُ الحُرُوفُ. وَكُلَّمَا حَاوَلْتُ أَنْ أَصِفَ لَكِ مَكَانَتَكِ فِي قَلْبِي، شَعَرْتُ بِأَنَّنِي أَنْتَقِصُ مِنْ عَظَمَةِ مَا أَشْعُرُ بِهِ تُجَاهَكِ.</p>
+
+                <div class="relative flex justify-center py-1">
+                    <button type="button" onclick="popWord(this, 'اهواككككككك')" class="text-2xl text-emerald-300 hover:scale-125 active:scale-95 transition-transform focus:outline-none" aria-label="قلب">💚</button>
+                </div>
+
+                <p>وَفِي هَذَا العَامِ الجَدِيدِ، أَتَمَنَّى أَنْ أَكُونَ لَكِ الأَمَانَ حِينَ تَضِيقُ بِكِ الحَيَاةُ، وَالسَّكِينَةَ حِينَ يَثْقُلُ العَالَمُ عَلَى رُوحِكِ، وَالحَبِيبَ الَّذِي تَسْتَطِيعِينَ أَنْ تَكُونِي أَمَامَهُ عَلَى سَجِيَّتِكِ دُونَ خَوْفٍ أَوْ تَرَدُّدٍ. أُرِيدُ أَنْ أُحِبَّكِ فِي أَيَّامِكِ المُشْرِقَةِ وَالمُنْطَفِئَةِ، فِي قُوَّتِكِ وَضَعْفِكِ، وَفِي كُلِّ حَالَاتِكِ الَّتِي قَدْ لَا تُحِبِّينَ فِيهَا نَفْسَكِ بِالقَدْرِ الكَافِي.</p>
+
+                <div class="relative flex justify-center py-1">
+                    <button type="button" onclick="popWord(this, 'ارهيمكككككك')" class="text-2xl text-emerald-300 hover:scale-125 active:scale-95 transition-transform focus:outline-none" aria-label="قلب">💚</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Heart Constellation ("تدرين؟") -->
+        <section class="text-center space-y-4">
+            <h2 class="font-amiri text-4xl font-bold text-emerald-200 glow-mint">تدرين؟</h2>
+            <p class="text-xs text-emerald-100/75">المسي النجمة اللي تلمع ✨</p>
+
+            <div class="relative w-full max-w-sm h-72 mx-auto" id="constellation-box">
+                <svg id="constellation-lines" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                <div id="constellation-stars" class="absolute inset-0 w-full h-full"></div>
+            </div>
+
+            <div class="min-h-[80px] flex items-center justify-center px-3">
+                <p id="constellation-text" class="font-amiri text-2xl sm:text-3xl text-emerald-200 glow-mint whitespace-pre-line leading-relaxed transition-opacity duration-200"></p>
+            </div>
+        </section>
+
+        <!-- Song Section ("أغنية لك") -->
+        <section class="text-center space-y-6 pt-4">
+            <h2 class="font-amiri text-3xl text-emerald-200 glow-mint">أغنية لك</h2>
+
+            <div class="relative w-48 h-48 mx-auto">
+                <div class="w-full h-full rounded-full bg-gradient-to-tr from-[#061811] via-[#113828] to-[#061811] border-4 border-emerald-300/40 shadow-[0_0_35px_rgba(110,231,183,0.22)] flex items-center justify-center animate-spin-slow">
+                    <div class="w-36 h-36 rounded-full border border-emerald-200/15 flex items-center justify-center">
+                        <div class="w-24 h-24 rounded-full border border-emerald-300/25"></div>
+                    </div>
+                </div>
+                <a href="https://vt.tiktok.com/ZStrSpFkX/" target="_blank" rel="noopener noreferrer"
+                   aria-label="تشغيل الأغنية"
+                   class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-to-br from-emerald-300 via-teal-200 to-emerald-400 text-[#051a12] flex items-center justify-center shadow-[0_0_25px_rgba(110,231,183,0.55)] hover:scale-110 active:scale-95 transition-transform">
+                    <svg class="w-7 h-7 mr-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================
+         * 1. FOREST FIREFLIES & LEAVES CANVAS
+         * ===================================== */
+        const canvas = document.getElementById('forest-canvas');
+        const ctx = canvas.getContext('2d');
+        let fireflies = [];
+        let leaves = [];
+
+        function resizeForest() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initForest();
+        }
+
+        function initForest() {
+            fireflies = [];
+            leaves = [];
+            const fCount = Math.min(45, Math.floor((canvas.width * canvas.height) / 14000));
+            for (let i = 0; i < fCount; i++) {
+                fireflies.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.2 + 1,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    a: Math.random(),
+                    da: (Math.random() * 0.015 + 0.006) * (Math.random() > 0.5 ? 1 : -1)
+                });
+            }
+            for (let i = 0; i < 14; i++) {
+                leaves.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 5 + 3,
+                    speedY: Math.random() * 0.45 + 0.25,
+                    speedX: (Math.random() - 0.5) * 0.35,
+                    rot: Math.random() * Math.PI * 2,
+                    dRot: (Math.random() - 0.5) * 0.02
+                });
+            }
+        }
+
+        function drawForest() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            fireflies.forEach(f => {
+                f.x += f.vx;
+                f.y += f.vy;
+                f.a += f.da;
+                if (f.a > 1 || f.a < 0.12) f.da = -f.da;
+                if (f.x < 0) f.x = canvas.width;
+                if (f.x > canvas.width) f.x = 0;
+                if (f.y < 0) f.y = canvas.height;
+                if (f.y > canvas.height) f.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(167, 243, 208, ${f.a})`;
+                ctx.shadowColor = '#6ee7b7';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            leaves.forEach(l => {
+                l.y += l.speedY;
+                l.x += l.speedX + Math.sin(l.y * 0.015) * 0.25;
+                l.rot += l.dRot;
+                if (l.y > canvas.height + 20) {
+                    l.y = -20;
+                    l.x = Math.random() * canvas.width;
+                }
+                ctx.save();
+                ctx.translate(l.x, l.y);
+                ctx.rotate(l.rot);
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, l.size, l.size * 0.45, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            requestAnimationFrame(drawForest);
+        }
+
+        /* =====================================
+         * 2. PASSCODE LOCK SCREEN
+         * ===================================== */
+        let currentCode = '';
+        const allowedCodes = ['20240211', '11022024'];
+
+        function updateDisplay() {
+            const display = document.getElementById('passcode-display');
+            if (!currentCode) {
+                display.innerHTML = '<span class="text-emerald-100/40 text-sm tracking-normal font-tajawal">أدخلي التاريخ</span>';
+            } else {
+                display.textContent = currentCode;
+            }
+        }
+
+        function enterDigit(d) {
+            if (currentCode.length < 8) {
+                currentCode += d;
+                updateDisplay();
+                document.getElementById('error-msg').classList.add('opacity-0');
+                if (currentCode.length === 8) {
+                    setTimeout(verifyCode, 200);
+                }
+            }
+        }
+
+        function clearCode() {
+            currentCode = '';
+            updateDisplay();
+        }
+
+        function verifyCode() {
+            if (allowedCodes.includes(currentCode)) {
+                const lock = document.getElementById('lock-screen');
+                const main = document.getElementById('main-app');
+                lock.style.opacity = '0';
+                lock.style.transform = 'scale(1.04)';
+                setTimeout(() => {
+                    lock.style.display = 'none';
+                    main.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }, 550);
+            } else {
+                const card = document.getElementById('lock-card');
+                const err = document.getElementById('error-msg');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+                err.classList.remove('opacity-0');
+                currentCode = '';
+                setTimeout(updateDisplay, 400);
+            }
+        }
+
+        /* =====================================
+         * 3. LIVE RELATIONSHIP COUNTER
+         * ===================================== */
+        const startDate = new Date('2024-02-11T00:00:00');
+        function updateCounter() {
+            const now = new Date();
+            if (now < startDate) return;
+
+            let years = now.getFullYear() - startDate.getFullYear();
+            let months = now.getMonth() - startDate.getMonth();
+            let days = now.getDate() - startDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const prev = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prev.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            document.getElementById('cnt-years').textContent = years;
+            document.getElementById('cnt-months').textContent = months;
+            document.getElementById('cnt-days').textContent = days;
+            document.getElementById('cnt-hours').textContent = String(now.getHours()).padStart(2, '0');
+            document.getElementById('cnt-minutes').textContent = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('cnt-seconds').textContent = String(now.getSeconds()).padStart(2, '0');
+        }
+
+        /* =====================================
+         * 4. FLOATING WORD HEARTS IN LETTER
+         * ===================================== */
+        function popWord(btn, word) {
+            const wrapper = btn.parentElement;
+            const span = document.createElement('span');
+            span.className = 'floating-word font-amiri text-2xl sm:text-3xl';
+            span.textContent = word;
+            wrapper.appendChild(span);
+            setTimeout(() => span.remove(), 2200);
+        }
+
+        /* =====================================
+         * 5. HEART CONSTELLATION ("تدرين؟")
+         * ===================================== */
+        const heartNodes = [
+            { x: 50, y: 24, text: 'وتدرين لو الزمن ينعاد برجع اختارك؟' },
+            { x: 35, y: 12, text: 'وتدرين اني احبك بكل تفاصيلك؟' },
+            { x: 20, y: 22, text: 'وتدرين انك اول قلب أحبه وآخر قلب أنا أهواه؟' },
+            { x: 18, y: 46, text: 'وتدرين مهما طال بعدك ببقى احبك؟' },
+            { x: 31, y: 69, text: 'وجودك يغنيني عن العالم كله' },
+            { x: 50, y: 88, text: 'أحبك في كل وقت وحين' },
+            { x: 69, y: 69, text: 'أنتي السكينة والأمان لقلبي' },
+            { x: 82, y: 46, text: 'وتدرين انك النعيم لقلبي والعذاب له؟' },
+            { x: 80, y: 22, text: 'تدرين اني احبك؟' },
+            { x: 65, y: 12, text: 'كل عام وانتي لي يارب 🤍\nاحبك ينحولتي' }
+        ];
+
+        let unlockedCount = 0;
+
+        function renderConstellation() {
+            const starsContainer = document.getElementById('constellation-stars');
+            const linesSvg = document.getElementById('constellation-lines');
+            starsContainer.innerHTML = '';
+            linesSvg.innerHTML = '';
+
+            for (let i = 0; i < unlockedCount - 1; i++) {
+                const a = heartNodes[i];
+                const b = heartNodes[i + 1];
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', a.x);
+                line.setAttribute('y1', a.y);
+                line.setAttribute('x2', b.x);
+                line.setAttribute('y2', b.y);
+                line.setAttribute('stroke', '#6ee7b7');
+                line.setAttribute('stroke-width', '0.8');
+                line.setAttribute('stroke-linecap', 'round');
+                linesSvg.appendChild(line);
+            }
+            if (unlockedCount === heartNodes.length) {
+                const last = heartNodes[heartNodes.length - 1];
+                const first = heartNodes[0];
+                const closeLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                closeLine.setAttribute('x1', last.x);
+                closeLine.setAttribute('y1', last.y);
+                closeLine.setAttribute('x2', first.x);
+                closeLine.setAttribute('y2', first.y);
+                closeLine.setAttribute('stroke', '#6ee7b7');
+                closeLine.setAttribute('stroke-width', '0.8');
+                linesSvg.appendChild(closeLine);
+            }
+
+            heartNodes.forEach((node, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isTarget = idx === unlockedCount;
+                const isUnlocked = idx < unlockedCount;
+                btn.className = `absolute -translate-x-1/2 -translate-y-1/2 p-2 focus:outline-none transition-all duration-300 ${
+                    isTarget ? 'star-target' : (isUnlocked ? 'text-emerald-300 scale-105' : 'text-emerald-400/50')
+                }`;
+                btn.style.left = `${node.x}%`;
+                btn.style.top = `${node.y}%`;
+                btn.setAttribute('aria-label', 'نجمة');
+                btn.innerHTML = `<svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z"/></svg>`;
+                btn.onclick = () => tapStar(idx);
+                starsContainer.appendChild(btn);
+            });
+        }
+
+        function tapStar(idx) {
+            const textEl = document.getElementById('constellation-text');
+            if (idx === unlockedCount) {
+                unlockedCount++;
+                textEl.textContent = heartNodes[idx].text;
+                textEl.style.opacity = '1';
+                renderConstellation();
+            } else if (idx < unlockedCount) {
+                textEl.textContent = heartNodes[idx].text;
+                textEl.style.opacity = '1';
+            }
+        }
+
+        window.addEventListener('resize', resizeForest);
+        window.onload = function () {
+            resizeForest();
+            drawForest();
+            updateCounter();
+            setInterval(updateCounter, 1000);
+            renderConstellation();
+        };
+    </script>
+</body>
+</html>
